@@ -96,11 +96,11 @@ export function App() {
   const hasSavedHome = Boolean(homeProfile.name || homeProfile.phone || bookings.length > 0)
 
   return (
-    <div className="min-h-screen w-full bg-white sm:py-6 sm:px-4 flex flex-col items-center">
+    <div className="fixed inset-0 sm:static sm:min-h-screen w-full bg-white sm:py-6 sm:px-4 flex flex-col items-center overflow-hidden sm:overflow-visible">
       {/* Desktop Mobile Device Frame (440x956 at 100% zoom; edge-to-edge on mobile) */}
-      <div className="w-full h-[100dvh] sm:w-[440px] sm:h-[956px] sm:my-auto bg-slate-50 relative flex flex-col overflow-hidden sm:rounded-[2.75rem] sm:border-[8px] sm:border-slate-800 sm:ring-1 sm:ring-slate-900/10 sm:shadow-[0_25px_60px_-15px_rgba(15,23,42,0.28)]">
+      <div className="w-full flex-1 min-h-0 sm:flex-none sm:w-[440px] sm:h-[956px] sm:my-auto bg-slate-50 relative flex flex-col overflow-hidden sm:rounded-[2.75rem] sm:border-[8px] sm:border-slate-800 sm:ring-1 sm:ring-slate-900/10 sm:shadow-[0_25px_60px_-15px_rgba(15,23,42,0.28)]">
         {/* Seamless gradient top bar (notch + header) */}
-        <div className="flex-shrink-0 z-30 bg-gradient-to-r from-sky-600 via-brand to-blue-700 shadow-md">
+        <div className="flex-shrink-0 z-30 bg-gradient-to-r from-sky-600 via-brand to-blue-700 shadow-md pt-[env(safe-area-inset-top)] sm:pt-0">
           <div className="hidden sm:flex items-center justify-center pt-2 pb-1">
             <div className="w-24 h-5 rounded-full bg-slate-950 flex items-center justify-end px-2">
               <span className="w-2 h-2 rounded-full bg-slate-700" />

@@ -8,12 +8,26 @@ const NAV_ITEMS = [
 ]
 
 export default function BottomNav({ activeTab, onTabChange, hasQuoteDraft }) {
+  const activeIndex = Math.max(
+    0,
+    NAV_ITEMS.findIndex((item) => item.id === activeTab)
+  )
+
   return (
     <nav
       aria-label="Primary Navigation"
-      className="flex-shrink-0 z-30 bg-white border-t border-slate-200 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]"
+      className="flex-shrink-0 z-30 bg-white border-t border-slate-200 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] pb-[env(safe-area-inset-bottom)] sm:pb-0"
     >
-      <div className="grid grid-cols-4 h-16 px-2 gap-1.5 items-center">
+      <div className="relative grid grid-cols-4 h-16 mx-2 items-center">
+        {/* Smoothly sliding active pill indicator */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 w-1/4 py-[9px] px-[3px] pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+          style={{ transform: `translateX(${activeIndex * 100}%)` }}
+        >
+          <div className="w-full h-full rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 shadow-md shadow-sky-500/30" />
+        </div>
+
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon
           const isActive = activeTab === item.id
@@ -25,16 +39,16 @@ export default function BottomNav({ activeTab, onTabChange, hasQuoteDraft }) {
               type="button"
               onClick={() => onTabChange(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-2xl transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+              className={`relative z-10 flex flex-col items-center justify-center min-h-[46px] mx-[3px] rounded-2xl transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                 isActive
-                  ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold shadow-md shadow-sky-500/30'
-                  : 'text-slate-500 hover:text-brand hover:bg-sky-50 font-medium'
+                  ? 'text-white font-bold'
+                  : 'text-slate-500 hover:text-brand hover:bg-sky-50/70 font-medium'
               }`}
             >
               <span className="relative">
                 <Icon
-                  className={`w-5 h-5 mb-0.5 transition-transform duration-150 ${
-                    isActive ? 'scale-105' : ''
+                  className={`w-5 h-5 mb-0.5 transition-transform duration-300 ease-out ${
+                    isActive ? 'scale-105' : 'scale-100'
                   }`}
                 />
                 {showBadge && (
