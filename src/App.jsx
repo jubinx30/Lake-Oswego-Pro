@@ -3,18 +3,33 @@ import BottomNav from './components/BottomNav'
 import CalculatorView from './components/CalculatorView'
 import ContactView from './components/ContactView'
 import Header from './components/Header'
+import HomeProfileModal from './components/HomeProfileModal'
 import PackagesView from './components/PackagesView'
 import ServiceDetailsModal from './components/ServiceDetailsModal'
 import ServicesView from './components/ServicesView'
 import StainGuideModal from './components/StainGuideModal'
+import { SERVICE_AREAS } from './data/servicesData'
 
 const BOOKINGS_STORAGE_KEY = 'lake_oswego_pro_bookings_v1'
+const HOME_PROFILE_STORAGE_KEY = 'lake_oswego_pro_home_profile_v1'
+
+const DEFAULT_HOME_PROFILE = {
+  name: '',
+  phone: '',
+  area: SERVICE_AREAS[0],
+  address: '',
+  rooms: 3,
+  hasPets: false,
+}
 
 export function App() {
   const [activeTab, setActiveTab] = useState('services')
   const [selectedService, setSelectedService] = useState(null)
   const [stainGuideOpen, setStainGuideOpen] = useState(false)
+  const [homeProfileOpen, setHomeProfileOpen] = useState(false)
+  const [calcPreset, setCalcPreset] = useState(null)
   const [quoteDraft, setQuoteDraft] = useState(null)
+
   const [bookings, setBookings] = useState(() => {
     try {
       const saved = localStorage.getItem(BOOKINGS_STORAGE_KEY)
@@ -23,6 +38,16 @@ export function App() {
       return []
     }
   })
+
+  const [homeProfile, setHomeProfile] = useState(() => {
+    try {
+      const saved = localStorage.getItem(HOME_PROFILE_STORAGE_KEY)
+      return saved ? { ...DEFAULT_HOME_PROFILE, ...JSON.parse(saved) } : DEFAULT_HOME_PROFILE
+    } catch {
+      return DEFAULT_HOME_PROFILE
+    }
+  })
+
   const mainRef = useRef(null)
 
   useEffect(() => {
@@ -32,6 +57,14 @@ export function App() {
       // Ignore storage quota errors
     }
   }, [bookings])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(HOME_PROFILE_STORAGE_KEY, JSON.stringify(homeProfile))
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [homeProfile])
 
   const handleNavigate = (tab) => {
     setActiveTab(tab)
@@ -55,6 +88,13 @@ export function App() {
     handleNavigate('contact')
   }
 
+  const handleEstimateForHome = (profile) => {
+    setCalcPreset({ rooms: profile.rooms, hasPets: profile.hasPets, key: Date.now() })
+    handleNavigate('calculator')
+  }
+
+  const hasSavedHome = Boolean(homeProfile.name || homeProfile.phone || bookings.length > 0)
+
   return (
     <div className="min-h-screen w-full bg-white sm:py-6 sm:px-4 flex flex-col items-center">
       {/* Desktop Mobile Device Frame (440x956 at 100% zoom; edge-to-edge on mobile) */}
@@ -67,7 +107,12 @@ export function App() {
             </div>
           </div>
 
-          <Header activeTab={activeTab} onNavigate={handleNavigate} />
+          <Header
+            activeTab={activeTab}
+            onNavigate={handleNavigate}
+            onOpenHomeProfile={() => setHomeProfileOpen(true)}
+            hasSavedHome={hasSavedHome}
+          />
         </div>
 
         <main ref={mainRef} className="flex-1 overflow-y-auto no-scrollbar">
@@ -78,7 +123,14 @@ export function App() {
               onOpenStainGuide={() => setStainGuideOpen(true)}
             />
           )}
-          {activeTab === 'calculator' && <CalculatorView onSelectQuote={handleSelectQuote} />}
+          {activeTab === 'calculator' && (
+            <CalculatorView
+              key={calcPreset?.key || 'calc'}
+              onSelectQuote={handleSelectQuote}
+              homeProfile={homeProfile}
+              initialPreset={calcPreset}
+            />
+          )}
           {activeTab === 'packages' && (
             <PackagesView onNavigate={handleNavigate} onSelectQuote={handleSelectQuote} />
           )}
@@ -91,6 +143,7 @@ export function App() {
               onDeleteBooking={(id) =>
                 setBookings((prev) => prev.filter((item) => item.id !== id))
               }
+              homeProfile={homeProfile}
             />
           )}
         </main>
@@ -116,6 +169,19 @@ export function App() {
           isOpen={stainGuideOpen}
           onClose={() => setStainGuideOpen(false)}
           onBookSpotTreatment={handleBookSpotTreatment}
+        />
+
+        <HomeProfileModal
+          key={homeProfileOpen ? 'open' : 'closed'}
+          isOpen={homeProfileOpen}
+          onClose={() => setHomeProfileOpen(false)}
+          homeProfile={homeProfile}
+          onSaveProfile={setHomeProfile}
+          bookings={bookings}
+          onDeleteBooking={(id) =>
+            setBookings((prev) => prev.filter((item) => item.id !== id))
+          }
+          onEstimateForHome={handleEstimateForHome}
         />
       </div>
     </div>

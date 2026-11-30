@@ -3,6 +3,7 @@ import {
   Calendar,
   Check,
   Clock,
+  Home,
   Mail,
   MapPin,
   MessageSquare,
@@ -18,16 +19,28 @@ export default function ContactView({
   bookings,
   onAddBooking,
   onDeleteBooking,
+  homeProfile,
 }) {
   const [submittedRef, setSubmittedRef] = useState(null)
   const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    area: SERVICE_AREAS[0],
+    name: homeProfile?.name || '',
+    phone: homeProfile?.phone || '',
+    area: homeProfile?.area || SERVICE_AREAS[0],
     date: '',
     windowId: TIME_WINDOWS[0].id,
-    notes: '',
+    notes: homeProfile?.address ? `Address: ${homeProfile.address}` : '',
   })
+
+  const handleAutofillHome = () => {
+    if (!homeProfile) return
+    setFormData((prev) => ({
+      ...prev,
+      name: homeProfile.name || prev.name,
+      phone: homeProfile.phone || prev.phone,
+      area: homeProfile.area || prev.area,
+      notes: homeProfile.address ? `Address: ${homeProfile.address}` : prev.notes,
+    }))
+  }
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -94,7 +107,19 @@ export default function ContactView({
 
       {/* Booking & Callback Form */}
       <div className="bg-white rounded-3xl p-4 border border-slate-200/90 ring-1 ring-slate-900/5 shadow-[0_12px_30px_-6px_rgba(15,23,42,0.12)]">
-        <h2 className="text-base font-bold text-slate-900 mb-3">Request Appointment Slot</h2>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <h2 className="text-base font-bold text-slate-900">Request Appointment Slot</h2>
+          {homeProfile && (homeProfile.name || homeProfile.phone || homeProfile.address) && (
+            <button
+              type="button"
+              onClick={handleAutofillHome}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-brand text-[11px] font-bold hover:bg-sky-100 transition-colors"
+            >
+              <Home className="w-3 h-3" />
+              <span>Autofill Home</span>
+            </button>
+          )}
+        </div>
 
         {submittedRef ? (
           <div className="p-4 rounded-xl bg-eco-soft border border-emerald-200 flex items-start gap-3">

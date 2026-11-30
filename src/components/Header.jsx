@@ -9,7 +9,7 @@ const TAB_TITLES = {
   contact: 'Book & Contact',
 }
 
-export default function Header({ activeTab, onNavigate }) {
+export default function Header({ activeTab, onNavigate, onOpenHomeProfile, hasSavedHome }) {
   const [showNotifications, setShowNotifications] = useState(false)
 
   return (
@@ -57,13 +57,16 @@ export default function Header({ activeTab, onNavigate }) {
 
           <button
             type="button"
-            aria-label="Contact & Account"
-            onClick={() => onNavigate('contact')}
-            className="w-10 h-10 rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            aria-label="My Home & Bookings"
+            onClick={onOpenHomeProfile}
+            className="relative w-10 h-10 rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <span className="w-9 h-9 rounded-full bg-slate-900/40 border border-white/25 text-white flex items-center justify-center hover:bg-slate-900/60 transition-all">
               <User className="w-4 h-4" />
             </span>
+            {hasSavedHome && (
+              <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-blue-700" />
+            )}
           </button>
         </div>
       </div>

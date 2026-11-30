@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { Calculator, Check, Clock, DollarSign, Phone, ShieldCheck, Sparkles, Wind } from 'lucide-react'
+import { Calculator, Check, Clock, DollarSign, Home, Phone, ShieldCheck, Sparkles, Wind } from 'lucide-react'
 import { COMPANY_INFO } from '../data/servicesData'
 
-export default function CalculatorView({ onSelectQuote }) {
-  const [mode, setMode] = useState('sqft') // 'sqft' | 'rooms'
+export default function CalculatorView({ onSelectQuote, homeProfile, initialPreset }) {
+  const [mode, setMode] = useState(initialPreset ? 'rooms' : 'sqft') // 'sqft' | 'rooms'
   const [sqFt, setSqFt] = useState(500)
-  const [rooms, setRooms] = useState(3)
+  const [rooms, setRooms] = useState(initialPreset?.rooms || homeProfile?.rooms || 3)
   const [includeHall, setIncludeHall] = useState(true)
-  const [petOdorTreatment, setPetOdorTreatment] = useState(false)
+  const [petOdorTreatment, setPetOdorTreatment] = useState(Boolean(initialPreset?.hasPets))
   const [protector, setProtector] = useState(false)
 
   const baseCarpetPrice =
@@ -67,6 +67,22 @@ export default function CalculatorView({ onSelectQuote }) {
         <p className="text-sm text-slate-600 mt-1">
           Estimate price, job duration, and dry time before booking.
         </p>
+        {homeProfile && (
+          <button
+            type="button"
+            onClick={() => {
+              setMode('rooms')
+              setRooms(homeProfile.rooms || 3)
+              setPetOdorTreatment(Boolean(homeProfile.hasPets))
+            }}
+            className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-sky-200 text-brand text-xs font-bold shadow-xs hover:bg-sky-50 transition-colors"
+          >
+            <Home className="w-3.5 h-3.5" />
+            <span>
+              Autofill My Home ({homeProfile.rooms} rooms{homeProfile.hasPets ? ' + Pets' : ''})
+            </span>
+          </button>
+        )}
       </div>
 
       {/* Mode Switcher */}
