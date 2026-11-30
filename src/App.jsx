@@ -98,7 +98,7 @@ export function App() {
   return (
     <div className="min-h-screen w-full bg-white sm:py-6 sm:px-4 flex flex-col items-center">
       {/* Desktop Mobile Device Frame (440x956 at 100% zoom; edge-to-edge on mobile) */}
-      <div className="w-full h-[100dvh] sm:w-[440px] sm:h-[956px] sm:my-auto bg-slate-50 relative flex flex-col overflow-hidden sm:rounded-[2.75rem] sm:border-[8px] sm:border-slate-800 sm:ring-1 sm:ring-white/15 sm:shadow-[0_30px_80px_-10px_rgba(2,132,199,0.45)]">
+      <div className="w-full h-[100dvh] sm:w-[440px] sm:h-[956px] sm:my-auto bg-slate-50 relative flex flex-col overflow-hidden sm:rounded-[2.75rem] sm:border-[8px] sm:border-slate-800 sm:ring-1 sm:ring-slate-900/10 sm:shadow-[0_25px_60px_-15px_rgba(15,23,42,0.28)]">
         {/* Seamless gradient top bar (notch + header) */}
         <div className="flex-shrink-0 z-30 bg-gradient-to-r from-sky-600 via-brand to-blue-700 shadow-md">
           <div className="hidden sm:flex items-center justify-center pt-2 pb-1">
