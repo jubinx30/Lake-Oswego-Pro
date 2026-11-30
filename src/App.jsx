@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import BottomNav from './components/BottomNav'
 import CalculatorView from './components/CalculatorView'
 import ContactView from './components/ContactView'
@@ -6,11 +6,32 @@ import Header from './components/Header'
 import PackagesView from './components/PackagesView'
 import ServiceDetailsModal from './components/ServiceDetailsModal'
 import ServicesView from './components/ServicesView'
+import StainGuideModal from './components/StainGuideModal'
+
+const BOOKINGS_STORAGE_KEY = 'lake_oswego_pro_bookings_v1'
 
 export function App() {
   const [activeTab, setActiveTab] = useState('services')
   const [selectedService, setSelectedService] = useState(null)
+  const [stainGuideOpen, setStainGuideOpen] = useState(false)
+  const [quoteDraft, setQuoteDraft] = useState(null)
+  const [bookings, setBookings] = useState(() => {
+    try {
+      const saved = localStorage.getItem(BOOKINGS_STORAGE_KEY)
+      return saved ? JSON.parse(saved) : []
+    } catch {
+      return []
+    }
+  })
   const mainRef = useRef(null)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(bookings))
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [bookings])
 
   const handleNavigate = (tab) => {
     setActiveTab(tab)
@@ -19,32 +40,66 @@ export function App() {
     }
   }
 
-  return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-slate-200 via-sky-50 to-slate-200 sm:py-6 sm:px-4 flex flex-col items-center">
-      {/* Desktop Mobile Device Frame (440x956 at 100% zoom; edge-to-edge on mobile) */}
-      <div className="w-full h-[100dvh] sm:w-[440px] sm:h-[956px] sm:my-auto bg-slate-50 relative flex flex-col overflow-hidden sm:rounded-[2.75rem] sm:border-[8px] sm:border-slate-900 sm:shadow-[0_24px_60px_-12px_rgba(15,23,42,0.35)]">
-        {/* Subtle top speaker notch on desktop preview */}
-        <div className="hidden sm:flex items-center justify-center pt-2 pb-1 bg-white flex-shrink-0">
-          <div className="w-24 h-5 rounded-full bg-slate-900 flex items-center justify-end px-2">
-            <span className="w-2 h-2 rounded-full bg-slate-700" />
-          </div>
-        </div>
+  const handleSelectQuote = (quote) => {
+    setQuoteDraft(quote)
+    handleNavigate('contact')
+  }
 
-        <Header activeTab={activeTab} onNavigate={handleNavigate} />
+  const handleBookSpotTreatment = (stainLabel) => {
+    setQuoteDraft({
+      title: `Targeted Spot Treatment: ${stainLabel}`,
+      total: 169,
+      duration: '1–2 hrs',
+      details: 'Includes deep steam extraction & specialized stain pre-treatment',
+    })
+    handleNavigate('contact')
+  }
+
+  return (
+    <div className="min-h-screen w-full bg-white sm:py-6 sm:px-4 flex flex-col items-center">
+      {/* Desktop Mobile Device Frame (440x956 at 100% zoom; edge-to-edge on mobile) */}
+      <div className="w-full h-[100dvh] sm:w-[440px] sm:h-[956px] sm:my-auto bg-slate-50 relative flex flex-col overflow-hidden sm:rounded-[2.75rem] sm:border-[8px] sm:border-slate-800 sm:ring-1 sm:ring-white/15 sm:shadow-[0_30px_80px_-10px_rgba(2,132,199,0.45)]">
+        {/* Seamless gradient top bar (notch + header) */}
+        <div className="flex-shrink-0 z-30 bg-gradient-to-r from-sky-600 via-brand to-blue-700 shadow-md">
+          <div className="hidden sm:flex items-center justify-center pt-2 pb-1">
+            <div className="w-24 h-5 rounded-full bg-slate-950 flex items-center justify-end px-2">
+              <span className="w-2 h-2 rounded-full bg-slate-700" />
+            </div>
+          </div>
+
+          <Header activeTab={activeTab} onNavigate={handleNavigate} />
+        </div>
 
         <main ref={mainRef} className="flex-1 overflow-y-auto no-scrollbar">
           {activeTab === 'services' && (
             <ServicesView
               onNavigate={handleNavigate}
               onViewDetails={(service) => setSelectedService(service)}
+              onOpenStainGuide={() => setStainGuideOpen(true)}
             />
           )}
-          {activeTab === 'calculator' && <CalculatorView onNavigate={handleNavigate} />}
-          {activeTab === 'packages' && <PackagesView onNavigate={handleNavigate} />}
-          {activeTab === 'contact' && <ContactView />}
+          {activeTab === 'calculator' && <CalculatorView onSelectQuote={handleSelectQuote} />}
+          {activeTab === 'packages' && (
+            <PackagesView onNavigate={handleNavigate} onSelectQuote={handleSelectQuote} />
+          )}
+          {activeTab === 'contact' && (
+            <ContactView
+              quoteDraft={quoteDraft}
+              onClearQuote={() => setQuoteDraft(null)}
+              bookings={bookings}
+              onAddBooking={(b) => setBookings((prev) => [b, ...prev])}
+              onDeleteBooking={(id) =>
+                setBookings((prev) => prev.filter((item) => item.id !== id))
+              }
+            />
+          )}
         </main>
 
-        <BottomNav activeTab={activeTab} onTabChange={handleNavigate} />
+        <BottomNav
+          activeTab={activeTab}
+          onTabChange={handleNavigate}
+          hasQuoteDraft={Boolean(quoteDraft)}
+        />
 
         {/* Subtle bottom home indicator on desktop preview */}
         <div className="hidden sm:flex items-center justify-center py-1.5 bg-white/95 flex-shrink-0">
@@ -55,6 +110,12 @@ export function App() {
           service={selectedService}
           onClose={() => setSelectedService(null)}
           onNavigate={handleNavigate}
+        />
+
+        <StainGuideModal
+          isOpen={stainGuideOpen}
+          onClose={() => setStainGuideOpen(false)}
+          onBookSpotTreatment={handleBookSpotTreatment}
         />
       </div>
     </div>

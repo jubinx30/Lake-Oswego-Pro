@@ -1,38 +1,40 @@
-import { Check, Package, Phone, Sparkles } from 'lucide-react'
-import { CARPET_PACKAGES, COMPANY_INFO, UPHOLSTERY_PACKAGES } from '../data/servicesData'
+import { Check, Package, Sparkles } from 'lucide-react'
+import { CARPET_PACKAGES, UPHOLSTERY_PACKAGES } from '../data/servicesData'
 
-export default function PackagesView({ onNavigate }) {
+export default function PackagesView({ onNavigate, onSelectQuote }) {
   return (
-    <div className="flex flex-col px-4 pt-4 pb-6 gap-5">
+    <div className="flex flex-col px-4 pt-4 pb-6 gap-5 bg-gradient-to-b from-sky-100 via-slate-200/75 to-sky-100/80 min-h-full">
       {/* Header */}
       <div>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-tint text-brand w-fit mb-2">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-sky-100 to-blue-100 border border-sky-200 text-brand w-fit mb-2">
           <Package className="w-4 h-4" />
-          <span className="text-[11px] font-bold uppercase tracking-wider">Transparent Rates</span>
+          <span className="text-[11px] font-extrabold uppercase tracking-wider">Transparent Rates</span>
         </div>
-        <h1 className="text-2xl font-bold text-slate-900">Cleaning Packages</h1>
+        <h1 className="text-2xl font-extrabold text-slate-900">Cleaning Packages</h1>
         <p className="text-sm text-slate-600 mt-1">
-          Fair, upfront package pricing for Lake Oswego homes — no hidden fees.
+          Tap any package to attach it directly to your booking request.
         </p>
       </div>
 
       {/* Carpet Cleaning Packages */}
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+        <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
           Carpet Cleaning Tiers
         </h2>
 
         {CARPET_PACKAGES.map((pkg) => (
           <div
             key={pkg.id}
-            className={`bg-white rounded-2xl p-4 border shadow-card flex flex-col gap-3 ${
-              pkg.popular ? 'border-brand ring-1 ring-brand/20' : 'border-slate-100'
+            className={`rounded-3xl p-4 border flex flex-col gap-3 transition-shadow ${
+              pkg.popular
+                ? 'bg-gradient-to-br from-sky-50 via-white to-blue-50 border-brand ring-1 ring-brand/25 shadow-[0_14px_34px_-6px_rgba(2,132,199,0.22)]'
+                : 'bg-white border-slate-200/90 ring-1 ring-slate-900/5 shadow-[0_10px_28px_-6px_rgba(15,23,42,0.11)]'
             }`}
           >
             <div className="flex items-start justify-between gap-2">
               <div>
                 {pkg.popular && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand text-white text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 text-white text-[10px] font-extrabold uppercase tracking-wider mb-1.5 shadow-xs">
                     <Sparkles className="w-3 h-3" />
                     Most Popular
                   </span>
@@ -58,13 +60,21 @@ export default function PackagesView({ onNavigate }) {
             </div>
 
             <div className="grid grid-cols-2 gap-2 pt-1">
-              <a
-                href={COMPANY_INFO.phoneHref}
-                className="min-h-[44px] rounded-full bg-brand hover:bg-brand-hover text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
+              <button
+                type="button"
+                onClick={() =>
+                  onSelectQuote({
+                    title: `${pkg.name} Package`,
+                    total: pkg.price,
+                    duration: '2–3 hrs',
+                    details: pkg.features.join(' • '),
+                  })
+                }
+                className="min-h-[44px] rounded-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-brand hover:to-blue-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-sky-500/20 transition-all"
               >
-                <Phone className="w-3.5 h-3.5" />
-                <span>Book Now</span>
-              </a>
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Select Package</span>
+              </button>
               <button
                 type="button"
                 onClick={() => onNavigate('calculator')}
@@ -85,12 +95,28 @@ export default function PackagesView({ onNavigate }) {
 
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-card divide-y divide-slate-100">
           {UPHOLSTERY_PACKAGES.map((item) => (
-            <div key={item.name} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between">
+            <div key={item.name} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-bold text-slate-900">{item.name}</p>
                 <p className="text-xs text-slate-500">Est. time: {item.duration}</p>
               </div>
-              <span className="text-base font-extrabold text-brand">{item.price}</span>
+              <div className="flex items-center gap-2.5">
+                <span className="text-base font-extrabold text-brand">{item.price}</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSelectQuote({
+                      title: `Upholstery: ${item.name}`,
+                      total: Number(item.price.replace(/[^0-9]/g, '')),
+                      duration: item.duration,
+                      details: 'Advanced steam, odor neutralization & quick-dry',
+                    })
+                  }
+                  className="min-h-[36px] px-3 rounded-full bg-brand-tint hover:bg-brand text-brand hover:text-white text-xs font-semibold transition-colors"
+                >
+                  Select
+                </button>
+              </div>
             </div>
           ))}
         </div>

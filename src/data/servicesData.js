@@ -145,6 +145,50 @@ export const UPHOLSTERY_PACKAGES = [
   { name: 'Armchair / Recliner', price: '$65', duration: '45 min' },
 ]
 
+export const STAIN_FIRST_AID = [
+  {
+    id: 'pet',
+    label: 'Pet Accident',
+    urgency: 'Act within 15 min',
+    dos: ['Blot moisture firmly with a white microfiber towel', 'Rinse lightly with cool water and blot again'],
+    donts: ['Do not use ammonia-based cleaners (attracts pets back)', 'Do not scrub or use hot water'],
+  },
+  {
+    id: 'wine-coffee',
+    label: 'Coffee / Red Wine',
+    urgency: 'Blot immediately',
+    dos: ['Blot from outside edge inward to prevent spreading', 'Apply a tiny mist of club soda or cool water and blot'],
+    donts: ['Do not rub the carpet fibers', 'Avoid colored paper towels that can transfer dye'],
+  },
+  {
+    id: 'mud-dirt',
+    label: 'Mud / Tracked Dirt',
+    urgency: 'Wait until dry',
+    dos: ['Let mud dry completely before touching it', 'Vacuum thoroughly with a crevice tool, then call for steam'],
+    donts: ['Do not wipe wet mud—it pushes soil deeper into backing'],
+  },
+  {
+    id: 'grease-ink',
+    label: 'Grease / Makeup / Ink',
+    urgency: 'Pre-treat gently',
+    dos: ['Scrape off any excess solids with a dull spoon edge', 'Keep area dry until our technician applies solvent pre-spray'],
+    donts: ['Do not apply dish soap—residue attracts rapid re-soiling'],
+  },
+]
+
+export const TIME_WINDOWS = [
+  { id: 'morning', label: 'Morning', time: '8:00 – 11:00 AM' },
+  { id: 'midday', label: 'Midday', time: '11:00 AM – 2:00 PM' },
+  { id: 'afternoon', label: 'Afternoon', time: '2:00 – 5:00 PM' },
+]
+
+export const SERVICE_AREAS = [
+  'Lake Oswego (97034)',
+  'Lake Oswego (97035)',
+  'West Linn / Mountain Park',
+  'Tigard / Tualatin',
+]
+
 export const COMPANY_INFO = {
   name: 'Lake Oswego Pro Clean',
   shortName: 'LakeOswegoPro',
